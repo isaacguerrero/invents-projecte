@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invents antics · 2n de Primària</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fondo:#fdf6e9; --tinta:#2b2b2b; --suave:#6b6257;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--fondo); color:var(--tinta);
+    font-family:"Andika", "Comic Sans MS", system-ui, sans-serif;
+  }
+  header{
+    text-align:center; padding:24px 16px 8px;
+  }
+  h1{margin:0; font-size:clamp(28px,6vw,44px); line-height:1.1}
+  header p{margin:8px 0 0; font-size:18px; color:var(--suave)}
+  .buscador{
+    position:sticky; top:0; z-index:5; background:var(--fondo);
+    padding:12px 16px; display:flex; justify-content:center; gap:10px;
+  }
+  .buscador input{
+    width:100%; max-width:480px; font:inherit; font-size:22px;
+    padding:12px 18px; border:3px solid #2b2b2b; border-radius:999px; background:#fff;
+  }
+  .buscador input:focus{outline:4px solid #ffc94a}
+  .mayus-btn{
+    flex:none; font:inherit; font-size:20px; font-weight:700; cursor:pointer;
+    padding:0 18px; border:3px solid #2b2b2b; border-radius:999px; background:#fff; color:#2b2b2b;
+  }
+  .mayus-btn[aria-pressed="true"]{background:#2b2b2b; color:#fff}
+  .mayus-btn:focus-visible{outline:4px solid #ffc94a}
+  body.mayus{text-transform:uppercase}
+  body.mayus .buscador input{text-transform:uppercase}
+  body.mayus .buscador input::placeholder{text-transform:uppercase}
+  main{
+    display:grid; gap:18px; padding:12px 16px 32px;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    max-width:1280px; margin:0 auto;
+  }
+  .tarjeta{
+    aspect-ratio:1/1; background:#fff; border-radius:22px;
+    border:4px solid var(--c); box-shadow:0 5px 0 var(--c);
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  .tarjeta h2{
+    margin:0; padding:8px 12px; background:var(--c); color:#fff;
+    font-size:24px; text-align:center; letter-spacing:.5px;
+  }
+  .foto{
+    flex:1 1 0; min-height:0; display:flex; align-items:center; justify-content:center;
+    padding:8px; background:#fff;
+  }
+  .foto img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px}
+  .datos{
+    list-style:none; margin:0; padding:8px 12px 10px; font-size:15.5px; line-height:1.3;
+    background:var(--claro); display:grid; gap:3px;
+  }
+  .datos b{font-weight:700}
+  .datos .sirve{margin-top:2px}
+  .tarjeta[hidden]{display:none}
+  .nada{grid-column:1/-1; text-align:center; font-size:22px; color:var(--suave); padding:40px}
+  footer{text-align:center; font-size:13px; color:var(--suave); padding:0 16px 24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔎 Invents antics</h1>
+  <p>Busca el teu invent i copia les seues dades en la teua targeta</p>
+</header>
+
+<div class="buscador">
+  <input id="buscar" type="search" placeholder="Escriu el teu invent…" autocomplete="off" aria-label="Buscar invent">
+  <button id="mayus" class="mayus-btn" type="button" aria-pressed="false" title="Veure-ho tot en majúscules">ABC</button>
+</div>
+
+<main id="tarjetas"></main>
+
+<footer>Fotos: Wikimedia Commons (llicències lliures)</footer>
+
+<script>
+// aprox: true → el año es aproximado ("hacia el año…", "hace unos…")
+// texto: para inventos tan antiguos que no se sabe el año
+const inventos = [
+  {n:"Telèfon", es:"Teléfono", img:"telefono.jpg", quien:"Alexander Graham Bell", año:1876, sirve:"Per a parlar amb persones que estan lluny, a través d'un cable."},
+  {n:"Càmera de fotos", es:"Cámara de fotos", img:"camara_fotos.jpg", quien:"Joseph Nicéphore Niépce", año:1826, sirve:"Per a fer fotos i guardar records de persones i llocs."},
+  {n:"Càmera de vídeo", es:"Cámara de vídeo", img:"camara_video.jpg", quien:"L'empresa Sony", año:1983, sirve:"Per a gravar imatges en moviment i amb so."},
+  {n:"Molinet de café", es:"Molinillo de café", img:"molinillo.jpg", quien:"Thomas Bruff", año:1798, sirve:"Per a moldre els grans de café donant voltes a una maneta."},
+  {n:"Game Boy", es:"", img:"gameboy.png", quien:"Gunpei Yokoi (Nintendo)", año:1989, sirve:"Per a jugar a videojocs en qualsevol lloc. Cap a la mà!"},
+  {n:"Mòbil", es:"Móvil", img:"movil.jpg", quien:"Martin Cooper", año:1973, sirve:"Per a telefonar sense cables, des de qualsevol lloc."},
+  {n:"Disquet", es:"Disquete", img:"disquete.jpg", quien:"L'empresa Sony", año:1981, sirve:"Per a guardar arxius de l'ordinador i portar-los a un altre lloc."},
+  {n:"Cotxe", es:"Coche", img:"coche.jpg", quien:"Karl Benz", año:1886, sirve:"Per a viatjar d'un lloc a un altre sense cavalls, amb un motor."},
+  {n:"CD de música", es:"", img:"cd.jpg", quien:"Les empreses Philips i Sony", año:1982, sirve:"Per a guardar cançons en un disc i escoltar-les."},
+  {n:"Rellotge d'arena", es:"Reloj de arena", img:"reloj_arena.jpg", quien:"No se sap", año:1300, aprox:true, sirve:"Per a mesurar el temps: l'arena tarda sempre el mateix a caure."},
+  {n:"Rellotge de butxaca", es:"Reloj de bolsillo", img:"reloj_bolsillo.jpg", quien:"Peter Henlein", año:1510, sirve:"Per a saber l'hora. Es portava a la butxaca amb una cadena."},
+  {n:"Walkman", es:"", img:"walkman.jpg", quien:"L'empresa Sony", año:1979, sirve:"Per a escoltar cintes de música amb auriculars mentre passeges."},
+  {n:"Llibre", es:"Libro", img:"libro.jpg", quien:"Johannes Gutenberg (la impremta)", año:1450, sirve:"Per a llegir contes i històries i aprendre coses noves."},
+  {n:"Cinta VHS", es:"", img:"vhs.jpg", quien:"L'empresa JVC", año:1976, sirve:"Per a veure pel·lícules a la tele de casa i gravar programes."},
+  {n:"Ràdio", es:"Radio", img:"radio.jpg", quien:"Guglielmo Marconi", año:1895, sirve:"Per a escoltar notícies i música que arriben per l'aire."},
+  {n:"Cinta de casset", es:"Cinta de casete", img:"casete.jpg", quien:"L'empresa Philips", año:1963, sirve:"Per a gravar i escoltar música o veus."},
+  {n:"Pipa de fumar", es:"", img:"pipa.jpg", quien:"Pobles nadius d'Amèrica", texto:"Fa milers d'anys", sirve:"Per a fumar tabac. Fumar és molt dolent per a la salut!"},
+  {n:"Despertador", es:"", img:"despertador.jpg", quien:"Levi Hutchins", año:1787, sirve:"Per a despertar-nos al matí amb un timbre."},
+  {n:"Baló de futbol", es:"Balón de fútbol", img:"balon.jpg", quien:"Charles Goodyear", año:1855, sirve:"Per a jugar a futbol i a altres jocs amb amics."},
+  {n:"Tetera", es:"", img:"tetera.jpg", quien:"No se sap (a la Xina)", año:1500, aprox:true, sirve:"Per a preparar te amb aigua calenta i servir-lo en tasses."},
+  {n:"Planxa", es:"Plancha", img:"plancha.jpg", quien:"Henry W. Seely", año:1882, sirve:"Per a llevar les arrugues de la roba amb calor."},
+  {n:"Màquina d'escriure", es:"Máquina de escribir", img:"maquina_escribir.jpg", quien:"Christopher Sholes", año:1868, sirve:"Per a escriure lletres en un paper prement tecles."},
+  {n:"Mòbil amb pantalla", es:"Móvil con pantalla", img:"movil_pantalla.png", quien:"L'empresa IBM", año:1994, sirve:"El primer mòbil amb pantalla tàctil: s'usava tocant la pantalla."},
+  {n:"Llanterna", es:"Linterna", img:"linterna.jpg", quien:"David Misell", año:1899, sirve:"Per a fer llum en la foscor. Funciona amb piles."},
+  {n:"Bagul", es:"Baúl", img:"baul.jpg", quien:"Antics egipcis", texto:"Fa milers d'anys", sirve:"Per a guardar roba i coses, i portar-les de viatge."},
+  {n:"Rellotge de canell", es:"Reloj de muñeca", img:"reloj_muneca.jpg", quien:"Patek Philippe", año:1868, sirve:"Per a saber l'hora mirant el canell."},
+  {n:"Cotxe de corda", es:"Coche de cuerda", img:"coche_cuerda.jpg", quien:"Joguetaires d'Alemanya", año:1880, aprox:true, sirve:"Una joguina: li dones corda amb una clau i el cotxe va sol."},
+];
+
+const colores = [
+  ["#e4572e","#fdebe5"],["#2a9d8f","#e2f4f1"],["#3a6ea5","#e5eef8"],["#9b5de5","#f1e8fc"],
+  ["#f18f01","#fef0dc"],["#43aa8b","#e3f4ee"],["#d63384","#fbe6f0"],["#5c7c2b","#eef3e3"]
+];
+const hoy = new Date().getFullYear();
+const quitarTildes = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+
+inventos.sort((a,b)=>a.n.localeCompare(b.n,"ca"));
+
+const cont = document.getElementById("tarjetas");
+inventos.forEach((inv,i)=>{
+  const [c,claro] = colores[i % colores.length];
+  let año, hace;
+  if (inv.texto){ año = inv.texto; hace = "Milers d'anys"; }
+  else if (inv.aprox){ año = "Cap a l'any " + inv.año; hace = "Uns " + (hoy - inv.año) + " anys"; }
+  else { año = inv.año; hace = (hoy - inv.año) + " anys"; }
+  const el = document.createElement("article");
+  el.className = "tarjeta";
+  el.style.setProperty("--c", c);
+  el.style.setProperty("--claro", claro);
+  el.dataset.buscar = quitarTildes(inv.n + " " + (inv.es || ""));
+  el.innerHTML = `
+    <h2>${inv.n}</h2>
+    <div class="foto"><img src="img/${inv.img}" alt="${inv.n}" loading="lazy"></div>
+    <ul class="datos">
+      <li>👤 <b>Inventor/a:</b> ${inv.quien}</li>
+      <li>📅 <b>Any:</b> ${año}</li>
+      <li>⏳ <b>Fa:</b> ${hace}</li>
+      <li class="sirve">💡 <b>Serveix per a:</b> ${inv.sirve}</li>
+    </ul>`;
+  cont.appendChild(el);
+});
+
+const nada = document.createElement("p");
+nada.className = "nada"; nada.textContent = "No el trobe 🤔 Prova a escriure'l d'una altra manera.";
+nada.hidden = true; cont.appendChild(nada);
+
+const botonMayus = document.getElementById("mayus");
+function ponerMayus(si){
+  document.body.classList.toggle("mayus", si);
+  botonMayus.setAttribute("aria-pressed", si);
+  botonMayus.textContent = si ? "abc" : "ABC";
+  botonMayus.title = si ? "Tornar a la lletra normal" : "Veure-ho tot en majúscules";
+  try{ localStorage.setItem("mayus", si ? "1" : "0"); }catch(e){}
+}
+botonMayus.addEventListener("click", ()=>ponerMayus(!document.body.classList.contains("mayus")));
+try{ if(localStorage.getItem("mayus")==="1") ponerMayus(true); }catch(e){}
+
+document.getElementById("buscar").addEventListener("input", e=>{
+  const q = quitarTildes(e.target.value.trim());
+  let vistas = 0;
+  cont.querySelectorAll(".tarjeta").forEach(t=>{
+    const ok = t.dataset.buscar.includes(q);
+    t.hidden = !ok; if(ok) vistas++;
+  });
+  nada.hidden = vistas > 0;
+});
+</script>
+</body>
+</html>
